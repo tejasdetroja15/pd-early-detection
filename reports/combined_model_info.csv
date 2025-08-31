@@ -1,0 +1,8 @@
+Metric,Value
+Best_Model,Random Forest
+Best_Accuracy,0.9487179487179487
+Total_Features,32
+Spiral_Features,10
+Voice_Features,22
+Training_Samples,156
+Test_Samples,39

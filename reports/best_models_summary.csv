@@ -1,0 +1,6 @@
+Metric,Value
+Best_Spiral_Model,SVM
+Best_Spiral_Accuracy,0.875
+Best_Voice_Model,Random Forest
+Best_Voice_Accuracy,0.9230769230769231
+Best_Overall_Dataset,Voice

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parkinson's Disease Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .file-input-group {
+            margin-bottom: 20px;
+        }
+
+        .file-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .file-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result-error {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result-header {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .result-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-section li {
+            padding: 5px 0;
+            color: #666;
+        }
+
+        .info-section li:before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Parkinson's Disease Prediction</h1>
+            <p>Upload spiral drawing and voice data files for AI-powered diagnosis</p>
+        </div>
+
+        <form id="predictionForm" enctype="multipart/form-data">
+            <div class="upload-section">
+                <div class="file-input-group">
+                    <label for="spiral_file">Spiral Drawing Data (.txt)</label>
+                    <input type="file" id="spiral_file" name="spiral_file" class="file-input" accept=".txt">
+                </div>
+
+                <div class="file-input-group">
+                    <label for="voice_file">Voice Features Data (.csv)</label>
+                    <input type="file" id="voice_file" name="voice_file" class="file-input" accept=".csv">
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Analyze & Predict
+                </button>
+            </div>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing data and making prediction...</p>
+        </div>
+
+        <div class="result-section" id="resultSection"></div>
+
+        <div class="info-section">
+            <h3>File Format Requirements</h3>
+            <ul>
+                <li><strong>Spiral Data (.txt):</strong> 7 columns separated by semicolons: x;y;timestamp;button_status;azimuth;altitude;pressure</li>
+                <li><strong>Voice Data (.csv):</strong> 22 voice features including MDVP:Fo(Hz), MDVP:Fhi(Hz), etc.</li>
+                <li>Upload at least one file (spiral or voice) for prediction</li>
+                <li>Maximum file size: 16MB</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+            
+            // Check if at least one file is uploaded
+            const spiralFile = formData.get('spiral_file');
+            const voiceFile = formData.get('voice_file');
+            
+            if (!spiralFile.name && !voiceFile.name) {
+                showResult(false, 'Please upload at least one file (spiral or voice).');
+                return;
+            }
+            
+            // Show loading
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            resultSection.style.display = 'none';
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResult(true, result.prediction, result.confidence, result.probability);
+                } else {
+                    showResult(false, result.error);
+                }
+            } catch (error) {
+                showResult(false, 'An error occurred while processing your request.');
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+        
+        function showResult(success, message, confidence = null, probability = null) {
+            const resultSection = document.getElementById('resultSection');
+            
+            if (success) {
+                resultSection.className = 'result-section result-success';
+                resultSection.innerHTML = `
+                    <div class="result-header">✅ ${message}</div>
+                    <div class="result-details">
+                        <div class="result-item">
+                            <div class="result-label">Confidence</div>
+                            <div class="result-value">${confidence}</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Probability</div>
+                            <div class="result-value">${probability}</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.9em;">
+                        <strong>Note:</strong> This is an AI prediction and should not replace professional medical diagnosis. 
+                        Please consult a healthcare professional for proper evaluation.
+                    </p>
+                `;
+            } else {
+                resultSection.className = 'result-section result-error';
+                resultSection.innerHTML = `
+                    <div class="result-header">❌ Error</div>
+                    <p>${message}</p>
+                `;
+            }
+            
+            resultSection.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

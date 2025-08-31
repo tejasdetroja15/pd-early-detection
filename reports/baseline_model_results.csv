@@ -1,0 +1,3 @@
+Dataset,Accuracy,Model
+Spiral,0.8125,RandomForest
+Voice,0.9230769230769231,RandomForest
